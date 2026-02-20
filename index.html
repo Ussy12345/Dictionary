@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lexicon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & BASE ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --bg:         #08090c;
+      --surface:    #111318;
+      --surface2:   #191d26;
+      --border:     #252933;
+      --border2:    #2f3545;
+      --gold:       #d4a84b;
+      --gold2:      #f0c96a;
+      --gold-glow:  rgba(212, 168, 75, 0.18);
+      --text:       #eae6db;
+      --text2:      #8b8fa8;
+      --text3:      #44485a;
+      --blue:       #5b8af0;
+      --green:      #4db88a;
+      --red:        #e06070;
+      --serif:      'Cormorant Garamond', Georgia, serif;
+      --sans:       'Outfit', sans-serif;
+      --mono:       'JetBrains Mono', monospace;
+    }
+
+    html { height: 100%; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    /* ─── PAGE MANAGEMENT ─── */
+    /* Two pages: onboarding and app. Only one visible at a time. */
+    #page-onboarding {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background: var(--bg);
+    }
+
+    #page-app {
+      display: none;
+      min-height: 100vh;
+    }
+
+    /* ─── ONBOARDING BACKGROUND ─── */
+    .ob-decorations {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .ob-glow-1 {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,168,75,0.08) 0%, transparent 70%);
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+    }
+    .ob-glow-2 {
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(91,138,240,0.06) 0%, transparent 70%);
+      bottom: -100px; right: -100px;
+    }
+    .ob-lines {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(212,168,75,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212,168,75,0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+
+    /* ─── ONBOARDING PANEL ─── */
+    .ob-panel {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Individual steps - hidden by default */
+    .ob-step {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      animation: stepIn 0.4s ease;
+    }
+    .ob-step.active {
+      display: flex;
+    }
+    @keyframes stepIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .ob-icon-wrap {
+      width: 72px; height: 72px;
+      border-radius: 18px;
+      background: var(--gold-glow);
+      border: 1px solid rgba(212,168,75,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.9rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 0 40px rgba(212,168,75,0.12);
+    }
+
+    .ob-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.9rem;
+      padding: 0.2rem 0.8rem;
+      border: 1px solid rgba(212,168,75,0.3);
+      border-radius: 99px;
+    }
+
+    .ob-heading {
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 6vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 1.1rem;
+      background: linear-gradient(160deg, var(--text) 40%, var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .ob-body {
+      font-size: 1rem;
+      color: var(--text2);
+      line-height: 1.75;
+      font-weight: 300;
+      max-width: 380px;
+    }
+
+    /* Feature grid */
+    .ob-features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-top: 2rem;
+      width: 100%;
+    }
+    .ob-feature {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .ob-feature-icon { font-size: 1rem; }
+
+    /* Name input */
+    .ob-name-input {
+      margin-top: 2rem;
+      width: 100%;
+      max-width: 320px;
+    }
+    .ob-name-input input {
+      width: 100%;
+      padding: 0.95rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 0.85rem;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 1rem;
+      font-weight: 400;
+      outline: none;
+      text-align: center;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .ob-name-input input::placeholder { color: var(--text3); }
+    .ob-name-input input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212,168,75,0.12);
+    }
+
+    /* Progress dots */
+    .ob-progress {
+      display: flex;
+      gap: 0.45rem;
+      margin-top: 2.5rem;
+      margin-bottom: 1.5rem;
+      align-items: center;
+    }
+    .ob-dot {
+      width: 6px; height: 6px;
+      border-radius: 3px;
+      background: var(--border2);
+      transition: width 0.3s ease, background 0.3s ease;
+      cursor: pointer;
+    }
+    .ob-dot.active {
+      width: 22px;
+      background: var(--gold);
+    }
+
+    /* CTA buttons */
+    .ob-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #08090c;
+      border: none;
+      border-radius: 0.75rem;
+      padding: 0.85rem 2.2rem;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover {
+      background: var(--gold2);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(212,168,75,0.28);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: none;
+      border: none;
+      color: var(--text2);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0.5rem;
+      transition: color 0.2s;
+    }
+    .btn-ghost:hover { color: var(--text); }
+
+    /* ─── APP HEADER ─── */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8,9,12,0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .app-logo {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--gold);
+      letter-spacing: -0.01em;
+    }
+
+    .app-greeting {
+      font-size: 0.82rem;
+      color: var(--text2);
+    }
+    .app-greeting b { color: var(--text); font-weight: 500; }
+
+    /* ─── APP BODY ─── */
+    .app-body {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    .app-hero-title {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 0.4rem;
+    }
+    .app-hero-title em { color: var(--gold); font-style: italic; }
+
+    .app-hero-sub {
+      color: var(--text2);
+      font-size: 0.95rem;
+      margin-bottom: 2.5rem;
+      font-weight: 300;
+    }
+
+    /* Search bar */
+    .search-bar {
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+    .search-bar input {
+      width: 100%;
+      padding: 1.1rem 8.5rem 1.1rem 3.4rem;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 1rem;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 1.05rem;
+      font-weight: 400;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-bar input::placeholder { color: var(--text3); }
+    .search-bar input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212,168,75,0.1);
+    }
+    .search-bar .s-icon {
+      position: absolute;
+      left: 1.1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text3);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+    .search-bar .s-btn {
+      position: absolute;
+      right: 0.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--gold);
+      color: #08090c;
+      border: none;
+      border-radius: 0.7rem;
+      padding: 0.6rem 1.4rem;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .search-bar .s-btn:hover { background: var(--gold2); }
+
+    /* Recent chips */
+    .recent-section { margin-bottom: 2.5rem; }
+    .section-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.63rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 0.65rem;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 0.3rem 0.85rem;
+      font-size: 0.83rem;
+      color: var(--text2);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .chip:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-glow);
+    }
+
+    /* Result area */
+    #result { }
+
+    /* Status messages */
+    .status {
+      text-align: center;
+      padding: 3.5rem 1rem;
+    }
+    .status-emoji { font-size: 2.8rem; margin-bottom: 1rem; }
+    .status-title {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .status-msg { color: var(--text2); font-size: 0.95rem; line-height: 1.6; }
+
+    .spinner {
+      width: 30px; height: 30px;
+      border: 2px solid var(--border2);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── RESULT CARD ─── */
+    .result-card {
+      border: 1px solid var(--border2);
+      border-radius: 1.25rem;
+      background: var(--surface);
+      overflow: hidden;
+      animation: cardIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card top */
+    .card-top {
+      padding: 2rem 2rem 1.75rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+    .card-word {
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 6vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 0.45rem;
+    }
+    .card-phonetic {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .audio-btn {
+      width: 42px; height: 42px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--gold-glow);
+      border: 1px solid rgba(212,168,75,0.25);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--gold);
+      font-size: 0.95rem;
+      transition: background 0.2s, border-color 0.2s;
+      margin-top: 0.25rem;
+    }
+    .audio-btn:hover { background: var(--gold); color: #08090c; border-color: var(--gold); }
+
+    /* Meanings */
+    .card-meanings {
+      padding: 1.75rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .meaning-block { }
+    .meaning-sep {
+      height: 1px;
+      background: var(--border);
+    }
+
+    .pos-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--blue);
+      border: 1px solid rgba(91,138,240,0.28);
+      border-radius: 99px;
+      padding: 0.18rem 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .def-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .def-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+    .def-num {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text3);
+      padding-top: 0.25rem;
+      flex-shrink: 0;
+      min-width: 1.4rem;
+    }
+    .def-content { flex: 1; }
+    .def-text {
+      color: var(--text2);
+      line-height: 1.65;
+      font-size: 0.96rem;
+    }
+    .def-example {
+      margin-top: 0.4rem;
+      font-style: italic;
+      color: var(--text3);
+      font-size: 0.88rem;
+      padding-left: 0.8rem;
+      border-left: 2px solid var(--border2);
+      line-height: 1.55;
+    }
+
+    /* Syn / Ant cloud */
+    .card-cloud {
+      padding: 1.25rem 2rem 1.75rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .cloud-label {
+      font-family: var(--mono);
+      font-size: 0.63rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 0.5rem;
+    }
+    .cloud-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .cloud-chip {
+      border-radius: 99px;
+      padding: 0.22rem 0.72rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+      border: 1px solid;
+    }
+    .syn { background: rgba(77,184,138,0.08); border-color: rgba(77,184,138,0.22); color: var(--green); }
+    .syn:hover { background: rgba(77,184,138,0.18); }
+    .ant { background: rgba(224,96,112,0.08); border-color: rgba(224,96,112,0.22); color: var(--red); }
+    .ant:hover { background: rgba(224,96,112,0.18); }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 540px) {
+      .card-top { flex-direction: column; padding: 1.5rem; }
+      .card-meanings { padding: 1.25rem 1.5rem; }
+      .card-cloud { padding: 1.1rem 1.5rem 1.5rem; }
+      .app-header { padding: 1rem 1.25rem; }
+      .ob-features { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════
+       ONBOARDING
+  ══════════════════════════════════ -->
+  <div id="page-onboarding">
+    <!-- Background decorations -->
+    <div class="ob-decorations">
+      <div class="ob-glow-1"></div>
+      <div class="ob-glow-2"></div>
+      <div class="ob-lines"></div>
+    </div>
+
+    <!-- Slide panel -->
+    <div class="ob-panel">
+
+      <!-- Step 1: Welcome -->
+      <div class="ob-step active" id="step-0">
+        <div class="ob-icon-wrap">📖</div>
+        <div class="ob-eyebrow">Welcome to Lexicon</div>
+        <h1 class="ob-heading">Words have<br/>never felt<br/><em style="font-style:italic;">this alive.</em></h1>
+        <p class="ob-body">A beautiful, fast dictionary for everyone who loves language — definitions, synonyms, antonyms, pronunciation and more.</p>
+      </div>
+
+      <!-- Step 2: Features -->
+      <div class="ob-step" id="step-1">
+        <div class="ob-icon-wrap">✦</div>
+        <div class="ob-eyebrow">Everything you need</div>
+        <h2 class="ob-heading">Every dimension<br/>of a word.</h2>
+        <div class="ob-features">
+          <div class="ob-feature"><span class="ob-feature-icon">📝</span> Definitions</div>
+          <div class="ob-feature"><span class="ob-feature-icon">🔊</span> Pronunciation</div>
+          <div class="ob-feature"><span class="ob-feature-icon">🔗</span> Synonyms</div>
+          <div class="ob-feature"><span class="ob-feature-icon">↔️</span> Antonyms</div>
+          <div class="ob-feature"><span class="ob-feature-icon">💬</span> Examples</div>
+          <div class="ob-feature"><span class="ob-feature-icon">🏷️</span> Parts of speech</div>
+        </div>
+      </div>
+
+      <!-- Step 3: Name -->
+      <div class="ob-step" id="step-2">
+        <div class="ob-icon-wrap">👤</div>
+        <div class="ob-eyebrow">Personalize</div>
+        <h2 class="ob-heading">What should<br/>we call you?</h2>
+        <p class="ob-body">Enter your name so Lexicon can greet you every time you open it.</p>
+        <div class="ob-name-input">
+          <input id="nameInput" type="text" placeholder="Your name…" maxlength="32" autocomplete="off" />
+        </div>
+      </div>
+
+      <!-- Step 4: Ready -->
+      <div class="ob-step" id="step-3">
+        <div class="ob-icon-wrap">🚀</div>
+        <div class="ob-eyebrow">You're all set</div>
+        <h2 class="ob-heading" id="readyHeading">Ready to<br/>explore,<br/><em style="color:var(--gold);font-style:italic">Explorer.</em></h2>
+        <p class="ob-body">Dive into the richness of language. Your next favourite word is one search away.</p>
+      </div>
+
+      <!-- Progress + buttons (always visible) -->
+      <div class="ob-progress" id="obDots">
+        <div class="ob-dot active" data-idx="0"></div>
+        <div class="ob-dot" data-idx="1"></div>
+        <div class="ob-dot" data-idx="2"></div>
+        <div class="ob-dot" data-idx="3"></div>
+      </div>
+
+      <div class="ob-actions">
+        <button class="btn-ghost" id="skipBtn">Skip</button>
+        <button class="btn-primary" id="nextBtn">Continue →</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       APP
+  ══════════════════════════════════ -->
+  <div id="page-app">
+    <header class="app-header">
+      <div class="app-logo">Lexicon</div>
+      <div class="app-greeting">Hello, <b id="greetName">Explorer</b> 👋</div>
+    </header>
+
+    <div class="app-body">
+      <h1 class="app-hero-title">Find the <em>meaning</em> of<br/>any word, instantly.</h1>
+      <p class="app-hero-sub">Definitions · Synonyms · Antonyms · Pronunciation · Examples</p>
+
+      <div class="search-bar">
+        <span class="s-icon">🔍</span>
+        <input id="searchInput" type="text" placeholder="Search a word…" autocomplete="off" />
+        <button class="s-btn" id="searchBtn">Search</button>
+      </div>
+
+      <div class="recent-section" id="recentSection" style="display:none">
+        <div class="section-eyebrow">Recent</div>
+        <div class="chip-row" id="recentChips"></div>
+      </div>
+
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    //  LEXICON — clean rewrite from scratch
+    // =====================================================================
+
+    // ── Onboarding state ─────────────────────────────────────────────────
+    var currentStep = 0;
+    var totalSteps  = 4;
+    var userName    = 'Explorer';
+
+    // ── Dictionary state ──────────────────────────────────────────────────
+    var recentWords = [];
+    var currentAudioUrl = null;
+
+    // ── DOM refs ──────────────────────────────────────────────────────────
+    var pageOnboarding = document.getElementById('page-onboarding');
+    var pageApp        = document.getElementById('page-app');
+    var nextBtn        = document.getElementById('nextBtn');
+    var skipBtn        = document.getElementById('skipBtn');
+    var nameInput      = document.getElementById('nameInput');
+    var readyHeading   = document.getElementById('readyHeading');
+    var greetName      = document.getElementById('greetName');
+    var searchInput    = document.getElementById('searchInput');
+    var searchBtn      = document.getElementById('searchBtn');
+    var resultEl       = document.getElementById('result');
+    var recentSection  = document.getElementById('recentSection');
+    var recentChips    = document.getElementById('recentChips');
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  ONBOARDING LOGIC
+    // ─────────────────────────────────────────────────────────────────────
+
+    function showStep(n) {
+      // Hide all steps
+      for (var i = 0; i < totalSteps; i++) {
+        var el = document.getElementById('step-' + i);
+        if (el) el.classList.remove('active');
+      }
+      // Show target step (triggers animation via CSS)
+      var target = document.getElementById('step-' + n);
+      if (target) target.classList.add('active');
+
+      // Update dots
+      var dots = document.querySelectorAll('.ob-dot');
+      for (var d = 0; d < dots.length; d++) {
+        dots[d].classList.toggle('active', d === n);
+      }
+
+      // Update button labels
+      if (n === totalSteps - 1) {
+        nextBtn.textContent = 'Start Exploring →';
+        skipBtn.style.display = 'none';
+      } else {
+        nextBtn.textContent = 'Continue →';
+        skipBtn.style.display = '';
+      }
+
+      currentStep = n;
+    }
+
+    function launchApp() {
+      // Update greeting with name
+      greetName.textContent = userName;
+
+      // Hide onboarding, show app — simple and reliable
+      pageOnboarding.style.display = 'none';
+      pageApp.style.display = 'block';
+    }
+
+    // Next button
+    nextBtn.addEventListener('click', function () {
+      // On the name step, capture the value
+      if (currentStep === 2) {
+        var val = nameInput.value.trim();
+        if (val) {
+          userName = val;
+          readyHeading.innerHTML =
+            'Ready to<br/>explore,<br/><em style="color:var(--gold);font-style:italic">' + val + '.</em>';
+        }
+      }
+
+      if (currentStep < totalSteps - 1) {
+        showStep(currentStep + 1);
+      } else {
+        launchApp();
+      }
+    });
+
+    // Skip button
+    skipBtn.addEventListener('click', function () {
+      launchApp();
+    });
+
+    // Press Enter in name input
+    nameInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        nextBtn.click();
+      }
+    });
+
+    // Dot navigation
+    var dots = document.querySelectorAll('.ob-dot');
+    for (var d = 0; d < dots.length; d++) {
+      dots[d].addEventListener('click', (function (idx) {
+        return function () { showStep(idx); };
+      })(parseInt(dots[d].getAttribute('data-idx'))));
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  DICTIONARY LOGIC
+    // ─────────────────────────────────────────────────────────────────────
+
+    function addToRecent(word) {
+      // Remove duplicates, prepend, cap at 8
+      recentWords = recentWords.filter(function (w) { return w !== word; });
+      recentWords.unshift(word);
+      if (recentWords.length > 8) recentWords.length = 8;
+      renderRecent();
+    }
+
+    function renderRecent() {
+      if (recentWords.length === 0) {
+        recentSection.style.display = 'none';
+        return;
+      }
+      recentSection.style.display = 'block';
+      recentChips.innerHTML = '';
+      recentWords.forEach(function (word) {
+        var chip = document.createElement('div');
+        chip.className = 'chip';
+        chip.textContent = word;
+        chip.addEventListener('click', function () {
+          searchInput.value = word;
+          doSearch(word);
+        });
+        recentChips.appendChild(chip);
+      });
+    }
+
+    function doSearch(word) {
+      if (!word) return;
+      word = word.trim().toLowerCase();
+      if (!word) return;
+
+      // Show loading
+      resultEl.innerHTML =
+        '<div class="status">' +
+          '<div class="spinner"></div>' +
+          '<p class="status-msg">Looking up <em>' + escHtml(word) + '</em>…</p>' +
+        '</div>';
+
+      currentAudioUrl = null;
+
+      fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word))
+        .then(function (res) {
+          if (!res.ok) throw new Error('not_found');
+          return res.json();
+        })
+        .then(function (data) {
+          addToRecent(word);
+          renderResult(data);
+        })
+        .catch(function () {
+          resultEl.innerHTML =
+            '<div class="status">' +
+              '<div class="status-emoji">🔍</div>' +
+              '<div class="status-title">No results</div>' +
+              '<p class="status-msg">We couldn\'t find <strong>' + escHtml(word) + '</strong>.<br/>Check the spelling and try again.</p>' +
+            '</div>';
+        });
+    }
+
+    function renderResult(data) {
+      var entry    = data[0];
+      var word     = entry.word || '';
+      var phonetic = '';
+      var audioSrc = '';
+
+      // Pick best phonetic and audio
+      (entry.phonetics || []).forEach(function (p) {
+        if (!phonetic && p.text)  phonetic = p.text;
+        if (!audioSrc && p.audio) audioSrc = p.audio;
+      });
+      if (!phonetic && entry.phonetic) phonetic = entry.phonetic;
+      currentAudioUrl = audioSrc || null;
+
+      // Collect all synonyms and antonyms
+      var syns = [], ants = [];
+      (entry.meanings || []).forEach(function (m) {
+        collectUniq(m.synonyms, syns);
+        collectUniq(m.antonyms, ants);
+        (m.definitions || []).forEach(function (d) {
+          collectUniq(d.synonyms, syns);
+          collectUniq(d.antonyms, ants);
+        });
+      });
+      syns = syns.slice(0, 14);
+      ants = ants.slice(0, 14);
+
+      // Build card HTML using DOM (safe, no innerHTML injection)
+      var card = document.createElement('div');
+      card.className = 'result-card';
+
+      // ── Top bar ──
+      var top = document.createElement('div');
+      top.className = 'card-top';
+
+      var wordInfo = document.createElement('div');
+      var wordEl   = document.createElement('div');
+      wordEl.className = 'card-word';
+      wordEl.textContent = word;
+      wordInfo.appendChild(wordEl);
+
+      if (phonetic) {
+        var phEl = document.createElement('div');
+        phEl.className = 'card-phonetic';
+        phEl.textContent = phonetic;
+        wordInfo.appendChild(phEl);
+      }
+      top.appendChild(wordInfo);
+
+      if (audioSrc) {
+        var audioBtn = document.createElement('button');
+        audioBtn.className = 'audio-btn';
+        audioBtn.title = 'Play pronunciation';
+        audioBtn.textContent = '🔊';
+        audioBtn.addEventListener('click', function () {
+          var url = currentAudioUrl;
+          if (!url) return;
+          if (url.startsWith('//')) url = 'https:' + url;
+          var a = new Audio(url);
+          a.play().catch(function () {});
+        });
+        top.appendChild(audioBtn);
+      }
+      card.appendChild(top);
+
+      // ── Meanings ──
+      var meaningsWrap = document.createElement('div');
+      meaningsWrap.className = 'card-meanings';
+
+      (entry.meanings || []).forEach(function (meaning, mi) {
+        // Separator between meanings
+        if (mi > 0) {
+          meaningsWrap.appendChild(document.createElement('div')).className = 'meaning-sep';
+        }
+
+        var block = document.createElement('div');
+        block.className = 'meaning-block';
+
+        var posTag = document.createElement('div');
+        posTag.className = 'pos-tag';
+        posTag.textContent = meaning.partOfSpeech || '';
+        block.appendChild(posTag);
+
+        var defList = document.createElement('div');
+        defList.className = 'def-list';
+
+        var defs = (meaning.definitions || []).slice(0, 4);
+        defs.forEach(function (def, di) {
+          var row = document.createElement('div');
+          row.className = 'def-row';
+
+          var num = document.createElement('div');
+          num.className = 'def-num';
+          num.textContent = (di + 1) + '.';
+          row.appendChild(num);
+
+          var content = document.createElement('div');
+          content.className = 'def-content';
+
+          var defText = document.createElement('div');
+          defText.className = 'def-text';
+          defText.textContent = def.definition || '';
+          content.appendChild(defText);
+
+          if (def.example) {
+            var exEl = document.createElement('div');
+            exEl.className = 'def-example';
+            exEl.textContent = '\u201c' + def.example + '\u201d';
+            content.appendChild(exEl);
+          }
+
+          row.appendChild(content);
+          defList.appendChild(row);
+        });
+
+        block.appendChild(defList);
+        meaningsWrap.appendChild(block);
+      });
+
+      card.appendChild(meaningsWrap);
+
+      // ── Synonyms & Antonyms cloud ──
+      if (syns.length > 0 || ants.length > 0) {
+        var cloud = document.createElement('div');
+        cloud.className = 'card-cloud';
+
+        if (syns.length > 0) {
+          var synBlock = document.createElement('div');
+          var synLabel = document.createElement('div');
+          synLabel.className = 'cloud-label';
+          synLabel.textContent = 'Synonyms';
+          synBlock.appendChild(synLabel);
+
+          var synChips = document.createElement('div');
+          synChips.className = 'cloud-chips';
+          syns.forEach(function (s) {
+            var c = makeCloudChip(s, 'syn');
+            synChips.appendChild(c);
+          });
+          synBlock.appendChild(synChips);
+          cloud.appendChild(synBlock);
+        }
+
+        if (ants.length > 0) {
+          var antBlock = document.createElement('div');
+          var antLabel = document.createElement('div');
+          antLabel.className = 'cloud-label';
+          antLabel.textContent = 'Antonyms';
+          antBlock.appendChild(antLabel);
+
+          var antChips = document.createElement('div');
+          antChips.className = 'cloud-chips';
+          ants.forEach(function (a) {
+            var c = makeCloudChip(a, 'ant');
+            antChips.appendChild(c);
+          });
+          antBlock.appendChild(antChips);
+          cloud.appendChild(antBlock);
+        }
+
+        card.appendChild(cloud);
+      }
+
+      // Replace result area
+      resultEl.innerHTML = '';
+      resultEl.appendChild(card);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  HELPERS
+    // ─────────────────────────────────────────────────────────────────────
+
+    function makeCloudChip(word, type) {
+      var chip = document.createElement('div');
+      chip.className = 'cloud-chip ' + type;
+      chip.textContent = word;
+      chip.addEventListener('click', function () {
+        searchInput.value = word;
+        doSearch(word);
+      });
+      return chip;
+    }
+
+    function collectUniq(arr, target) {
+      if (!arr) return;
+      arr.forEach(function (item) {
+        if (item && target.indexOf(item) === -1) target.push(item);
+      });
+    }
+
+    function escHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ── Search events ─────────────────────────────────────────────────────
+    searchBtn.addEventListener('click', function () {
+      doSearch(searchInput.value);
+    });
+
+    searchInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        doSearch(searchInput.value);
+      }
+    });
+
+  </script>
+</body>
+</html>
